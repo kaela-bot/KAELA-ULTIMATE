@@ -1,4 +1,3 @@
-
 const statusEl = document.getElementById('status');
 const qrEl = document.getElementById('qr');
 
