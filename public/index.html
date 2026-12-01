@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KAELA Ultimate</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="wrap">
+
+    <header>
+      <div class="logo">K</div>
+      <div>
+        <h1>KAELA Ultimate</h1>
+        <p>WhatsApp Bot Control Panel</p>
+      </div>
+    </header>
+
+    <section class="panel">
+      <h2>Status WhatsApp</h2>
+      <p id="status">Memuat status...</p>
+
+      <img
+        id="qr"
+        alt="QR WhatsApp akan tampil di sini"
+        hidden
+      >
+
+      <p class="hint">
+        Jika QR tersedia, pindai melalui WhatsApp → Perangkat tertaut.
+      </p>
+
+      <button id="refresh">Perbarui status</button>
+    </section>
+
+    <section class="panel">
+      <h2>Welcome & Goodbye</h2>
+
+      <p>
+        Masukkan ID grup WhatsApp (berakhiran @g.us)
+        untuk mengatur modul.
+      </p>
+
+      <input
+        id="groupId"
+        placeholder="Contoh: 1203...@g.us"
+      >
+
+      <label>
+        <input type="checkbox" id="welcome" checked>
+        Welcome aktif
+      </label>
+
+      <label>
+        <input type="checkbox" id="goodbye" checked>
+        Goodbye aktif
+      </label>
+
+      <button id="save">Simpan pengaturan</button>
+
+      <p id="result" class="hint"></p>
+    </section>
+
+    <footer>KAELA • Foundation v2</footer>
+
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
