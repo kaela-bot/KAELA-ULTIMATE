@@ -1,3 +1,4 @@
+
 const sharp = require('sharp');
 
 function escapeXml(value = '') {
@@ -18,7 +19,9 @@ async function makeCard({
   type
 }) {
   const isWelcome = type === 'welcome';
+
   const title = isWelcome ? 'WELCOME' : 'GOODBYE';
+
   const subtitle = isWelcome
     ? 'A new story begins here'
     : 'Thank you for being part of us';
@@ -29,40 +32,6 @@ async function makeCard({
   const bg1 = isWelcome ? '#6ecbff' : '#392b57';
   const bg2 = isWelcome ? '#e9f8ff' : '#171526';
   const accent = isWelcome ? '#ffffff' : '#d9c9ff';
-
-  let avatar = '';
-
-  if (photoBuffer) {
-    try {
-      const circular = await sharp(photoBuffer)
-        .resize(220, 220, { fit: 'cover' })
-        .png()
-        .toBuffer();
-
-      avatar = `
-        <image
-          href="data:image/png;base64,${circular.toString('base64')}"
-          x="402"
-          y="170"
-          width="220"
-          height="220"
-          clip-path="url(#circle)"
-        />
-      `;
-    } catch {}
-  }
-
-  if (!avatar) {
-    avatar = `
-      <circle cx="512" cy="280" r="108"
-        fill="#ffffff" opacity=".9"/>
-      <text x="512" y="310"
-        text-anchor="middle"
-        font-size="92"
-        fill="${bg1}"
-        font-family="Arial">✦</text>
-    `;
-  }
 
   const countText = memberCount
     ? `${memberCount} anggota`
@@ -77,10 +46,6 @@ async function makeCard({
         <stop stop-color="${bg1}"/>
         <stop offset="1" stop-color="${bg2}"/>
       </linearGradient>
-
-      <clipPath id="circle">
-        <circle cx="512" cy="280" r="106"/>
-      </clipPath>
     </defs>
 
     <rect width="1024" height="600"
@@ -100,7 +65,14 @@ async function makeCard({
       letter-spacing="8"
       fill="${accent}">${title}</text>
 
-    ${avatar}
+    <circle cx="512" cy="280" r="112"
+      fill="#ffffff" opacity=".95"/>
+
+    <text x="512" y="312"
+      text-anchor="middle"
+      font-size="92"
+      fill="${bg1}"
+      font-family="Arial">✦</text>
 
     <text x="512" y="445"
       text-anchor="middle"
@@ -126,9 +98,46 @@ async function makeCard({
   </svg>
   `;
 
-  return sharp(Buffer.from(svg))
-    .png()
-    .toBuffer();
+  const baseImage = sharp(Buffer.from(svg));
+
+  if (photoBuffer) {
+    try {
+      const resized = await sharp(photoBuffer)
+        .rotate()
+        .resize(220, 220, { fit: 'cover' })
+        .png()
+        .toBuffer();
+
+      const mask = Buffer.from(`
+        <svg width="220" height="220"
+          xmlns="http://www.w3.org/2000/svg">
+          <circle cx="110" cy="110" r="110" fill="white"/>
+        </svg>
+      `);
+
+      const circularAvatar = await sharp(resized)
+        .composite([{
+          input: mask,
+          blend: 'dest-in'
+        }])
+        .png()
+        .toBuffer();
+
+      return await baseImage
+        .composite([{
+          input: circularAvatar,
+          left: 402,
+          top: 170
+        }])
+        .png()
+        .toBuffer();
+
+    } catch (error) {
+      console.error('[KAELA AVATAR]', error.message);
+    }
+  }
+
+  return baseImage.png().toBuffer();
 }
 
 module.exports = { makeCard };
