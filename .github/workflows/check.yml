@@ -1,0 +1,26 @@
+name: KAELA Code Check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil kode KAELA
+        uses: actions/checkout@v4
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Pasang dependencies
+        run: npm install
+
+      - name: Periksa kode
+        run: npm run check
+        
