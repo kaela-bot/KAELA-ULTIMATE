@@ -1,4 +1,3 @@
-
 const sharp = require('sharp');
 
 function escapeXml(value = '') {
